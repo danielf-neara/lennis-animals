@@ -2,9 +2,12 @@
 
 Animal app for Lenni (5) and Arlo. Home page has two big picture buttons (they can't read yet): 🔍🐾 **Animal Explorer** (64 animals) and 🎲 **Game Time**. Every screen has a ⬅️ back arrow. Repo and URL are still `lennis-animals`. Each tile plays the animal's sound. After the sound, big icon buttons appear: 🛏️ Sleep, 🍎 Food, 🍼 Baby, 🏠 Home, ⭐ Wow. Each shows and reads out one fact. Plain `index.html` + `animals.js` + `games.js`, no build step.
 
-- **Games:** 🎲 Game Time opens a menu of 10 games, all in `games.js`. 5 rounds each (memory: 6 pairs), stars, 🎉 at the end:
-  - 🔊 Who makes this sound? · 🏠 Where do I live? · 🌙 Awake at night? · 🔢 How many? (counts along) · ➕ Adding up (e.g. 2 snakes + 3 snakes, sums get harder each round, up to 10) · 🃏 Memory match · 🥕 Plants or meat? · 🔤 Starts with… · 🐘 Big or small? · 🤔 Odd one out
-  - Driven by `TAGS` (habitat, day/night, diet, size) and `HABITATS` in `animals.js`. `null` leaves an animal out of a game when the answer isn't clear-cut. `HABITATS[...].near` stops look-alike habitats (forest vs Aussie bush) being used as wrong answers for each other
+- **Games:** 🎲 Game Time opens 4 groups, each a big picture tile (spoken when tapped). 21 games in `games.js`, 5 rounds each with stars and 🎉:
+  - 📖 **Words:** 🔤 Starts with… · 🎵 Rhyme time · 🔡 Spell it (tap letters, ghost letters to copy) · ✏️ Trace the letter (finger tracing, 70% coverage passes, scribbling is rejected)
+  - 🔢 **Numbers:** 🖐️ How many? · 👂 Find the number (1-20) · ➕ Adding up · ➖ Take away · ⚖️ More or less?
+  - 🐾 **Animals:** 🔊 Who makes this sound? · 🏠 Where do I live? · 🌙 Awake at night? · 🥕 Plants or meat? · 🍼 Whose baby? · 🌑 Shadow match
+  - 🧠 **Thinking:** 🃏 Memory match · 🐘 Big or small? · 🤔 Odd one out · 🔁 What comes next? · 🐛 Life cycles · 🎨 Find the colour
+  - Driven by `TAGS` (habitat, day/night, diet, size), `HABITATS`, `RHYMES`, `SPELL_WORDS`, `TRACE_LETTERS`, `COLOURS` and `LIFE_CYCLES` in `animals.js`. `null` leaves an animal out of a game when the answer isn't clear-cut. `HABITATS[...].near` stops look-alike habitats (forest vs Aussie bush) being used as wrong answers for each other
   - After every tap the game says "Yes!" or "No!" and then the answer about the animal that was tapped ("No! Frogs eat bugs…", then "Try again!"). Lines come from `gameSayings()` and `GAME_LINES` in `animals.js`
   - Sound-alike animals (`ALIKE` in `games.js`) are never offered together in the sound game
 - **Pictures:** Apple/system emoji, plus hand-drawn SVGs for animals with no emoji (stingray, lemur, springbok, kookaburra, wombat, platypus, emu, echidna)

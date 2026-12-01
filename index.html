@@ -216,6 +216,50 @@
   .op { font-size: 3.4rem; font-weight: 700; line-height: 1; }
   .op.q { min-width: 1.2em; color: #e0566b; }
   .op.got { color: #3aa856; animation: boing .6s ease-out; }
+  .bigword { font-size: 2.4rem; font-weight: 700; }
+  .bigpic { font-size: 8rem; line-height: 1; transition: filter .6s; }
+  .bigpic svg { width: 1em; height: 1em; }
+  .bigpic.shadow { filter: brightness(0); }
+  .swatch { width: 120px; height: 120px; border-radius: 50%; border: 5px solid var(--ink); animation: boing .6s ease-out; }
+  .count.take span { transition: transform 1.2s ease-in, opacity 1.2s; }
+  .count.take span.gone { transform: translateX(60px) translateY(-30px) scale(.6); opacity: .12; }
+  .choices.sides .tile { width: min(44vw, 300px); padding: 12px; }
+  .choices.sides .count { padding: 8px; background: rgba(255,255,255,.7); }
+  .choices.sides .count span { font-size: 2.3rem; }
+  .sidenum { font-size: 2.6rem; font-weight: 700; visibility: hidden; }
+  .sidenum.show { visibility: visible; animation: boing .5s ease-out; }
+  .pattern { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; background: #fff; border-radius: 28px; padding: 12px; max-width: 640px; }
+  .pattern span { font-size: 3.2rem; line-height: 1; width: 1.2em; height: 1.2em; display: flex; align-items: center; justify-content: center; border-radius: 16px; transition: background .2s, transform .2s; }
+  .pattern span svg { width: 1em; height: 1em; }
+  .pattern span.lit { background: #ffe27a; transform: scale(1.15); }
+  .pattern .qbox { border: 4px dashed #e0566b; color: #e0566b; font-weight: 700; font-size: 2.6rem; }
+  .pattern .qbox.got { border-style: solid; border-color: #3aa856; font-size: 3.2rem; animation: boing .6s ease-out; }
+  .slots { display: flex; gap: 12px; }
+  .slot { width: 84px; height: 96px; border-radius: 20px; background: #fff; border: 4px dashed #c9c2dc; display: flex; align-items: center; justify-content: center; font-size: 4rem; font-weight: 700; }
+  .slot.now { border-color: #e0566b; border-style: solid; }
+  .slot .ghost { color: #e6e0f5; }
+  .slot .filled { color: var(--ink); animation: boing .4s ease-out; }
+  .slots.done .slot { border-color: #3aa856; border-style: solid; }
+  .letters { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
+  .letter { width: 84px; height: 84px; border-radius: 22px; border: none; background: #ffe27a; font: inherit; font-size: 3.2rem; font-weight: 700;
+    color: var(--ink); cursor: pointer; box-shadow: 0 5px 0 rgba(0,0,0,.14); }
+  .letter.used { opacity: .2; }
+  .shake { animation: shake .4s; }
+  .trace-wrap { position: relative; }
+  canvas.trace { background: #fff; border-radius: 28px; box-shadow: 0 6px 0 rgba(0,0,0,.1); touch-action: none; display: block; }
+  .trace-pic { position: absolute; right: -10px; bottom: -10px; font-size: 5rem; line-height: 1; animation: boing .6s ease-out; }
+  .trace-pic svg { width: 1em; height: 1em; }
+  .lc-slots { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .lc-slot { width: 100px; height: 100px; border-radius: 22px; background: #fff; border: 4px dashed #c9c2dc; display: flex; align-items: center; justify-content: center; font-size: 4rem; line-height: 1; }
+  .lc-slot svg, .lc-card svg { width: 72px; height: 72px; }
+  .lc-slot.now { border: 4px solid #e0566b; }
+  .lc-slot.filled { border: 4px solid #3aa856; animation: boing .4s ease-out; }
+  .lc-n { font-size: 2rem; font-weight: 700; color: #c9c2dc; }
+  .lc-arrow { font-size: 1.8rem; font-weight: 700; opacity: .5; }
+  .lc-cards { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+  .lc-card { width: 110px; height: 110px; border-radius: 24px; border: none; background: #ffe1a8; font-size: 4.2rem; line-height: 1; cursor: pointer;
+    box-shadow: 0 5px 0 rgba(0,0,0,.14); display: flex; align-items: center; justify-content: center; }
+  .lc-card.used { visibility: hidden; }
   .menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; width: min(100%, 760px); }
   .menu .tile .pic { font-size: 70px; }
   .end-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
@@ -296,8 +340,8 @@
 
 <div class="book" id="book"></div>
 
-<script src="animals.js?v=11"></script>
-<script src="audio-manifest.js?v=11"></script>
+<script src="animals.js?v=12"></script>
+<script src="audio-manifest.js?v=12"></script>
 <script>
 // Cartoon drawings for animals with no emoji
 const SVG = {
@@ -597,6 +641,6 @@ document.getElementById("goExplore").addEventListener("click", () => {
 });
 document.getElementById("backHome").addEventListener("click", showHome);
 </script>
-<script src="games.js?v=11"></script>
+<script src="games.js?v=12"></script>
 </body>
 </html>

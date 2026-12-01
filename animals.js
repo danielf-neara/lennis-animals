@@ -446,6 +446,7 @@ function gameSayings(a) {
     { file: `game-${a.id}`, text: gameNarration(a) },
     { file: `${a.id}-eats-a`, text: a.eats },
     { file: `${a.id}-home-a`, text: a.home },
+    { file: `${a.id}-baby-a`, text: a.baby },
     { file: `${a.id}-letter`, text: `${a.name} starts with ${a.name[0].toUpperCase()}.` }
   ];
   if (a.awake) out.push({ file: `${a.id}-awake`, text: `${cap(a.plural)} are awake ${a.awake === "night" ? "at night" : "in the daytime"}.` });
@@ -485,10 +486,128 @@ for (let x = 1; x < 10; x++) for (let y = 1; x + y <= 10; y++) {
   GAME_LINES[`plus-${x}-${y}`] = `What is ${NUM_WORDS[x]} plus ${NUM_WORDS[y]}?`;
   GAME_LINES[`sum-${x}-${y}`] = `${cap(NUM_WORDS[x])} plus ${NUM_WORDS[y]} is ${NUM_WORDS[x + y]}!`;
 }
+// ---- Data for the word, number and thinking games ----
+for (let n = 11; n <= 20; n++) NUM_WORDS[n] = ["eleven", "twelve", "thirteen", "fourteen", "fifteen", "sixteen", "seventeen", "eighteen", "nineteen", "twenty"][n - 11];
+for (let n = 11; n <= 20; n++) GAME_LINES[`num-${n}`] = cap(NUM_WORDS[n]) + "!";
+for (let n = 1; n <= 20; n++) {
+  GAME_LINES[`find-${n}`] = `Find the number ${NUM_WORDS[n]}!`;
+  GAME_LINES[`isnum-${n}`] = `That's ${NUM_WORDS[n]}.`;
+}
+// Take away: x take away y, x up to 10
+for (let x = 2; x <= 10; x++) for (let y = 1; y < x; y++) {
+  GAME_LINES[`take-${x}-${y}`] = `${cap(NUM_WORDS[x])} take away ${NUM_WORDS[y]}. How many are left?`;
+  GAME_LINES[`takesum-${x}-${y}`] = `${cap(NUM_WORDS[x])} take away ${NUM_WORDS[y]} is ${NUM_WORDS[x - y]}!`;
+}
+// More or less
+for (let x = 2; x <= 10; x++) for (let y = 1; y < x; y++) {
+  GAME_LINES[`cmp-more-${x}-${y}`] = `${cap(NUM_WORDS[x])} is more than ${NUM_WORDS[y]}!`;
+  GAME_LINES[`cmp-less-${y}-${x}`] = `${cap(NUM_WORDS[y])} is less than ${NUM_WORDS[x]}!`;
+}
+Object.assign(GAME_LINES, {
+  countleft: "Let's count the ones that are left.",
+  more: "Which side has more?",
+  less: "Which side has less?",
+  next: "What comes next?",
+  lookpattern: "Look at the pattern.",
+  shadow: "Whose shadow is this?",
+  "lc-first": "What comes first?",
+  "lc-next": "What comes next?",
+  messy: "Oops! Try to stay on the letter.",
+  "group-words": "Words!", "group-numbers": "Numbers!", "group-animals": "Animals!", "group-thinking": "Thinking!"
+});
+
+// Rhyme time: animal -> a word that rhymes, with its picture
+const RHYMES = [
+  ["cat", "hat", "🎩"], ["bee", "tree", "🌳"], ["frog", "log", "🪵"], ["goat", "boat", "⛵"],
+  ["fox", "box", "📦"], ["duck", "truck", "🚚"], ["bear", "pear", "🍐"], ["mouse", "house", "🏠"],
+  ["snake", "cake", "🎂"], ["sheep", "jeep", "🚙"], ["seal", "wheel", "🛞"], ["snail", "mail", "📬"]
+];
+for (const [id, word] of RHYMES) {
+  const a = ANIMALS.find(x => x.id === id);
+  GAME_LINES[`rhyme-${id}`] = `What rhymes with ${a.name.toLowerCase()}?`;
+  GAME_LINES[`rhymes-${id}`] = `${a.name} and ${word} rhyme!`;
+  GAME_LINES[`obj-${word}`] = `That's ${article(word)}.`;
+}
+
+// Spell it: short animal names. Letter names are written how they sound, so the voice says them right
+const SPELL_WORDS = ["cat", "dog", "pig", "cow", "bee", "fox", "owl", "bat", "emu"];
+const LETTER_SAYS = { a: "ay", b: "bee", c: "see", d: "dee", e: "ee", f: "eff", g: "jee", h: "aitch", i: "eye", j: "jay",
+  k: "kay", l: "el", m: "em", n: "en", o: "oh", p: "pee", q: "cue", r: "ar", s: "ess", t: "tee", u: "you", v: "vee",
+  w: "double you", x: "ex", y: "why", z: "zed" };
+for (const L of "abcdefghijklmnopqrstuvwxyz") {
+  GAME_LINES[`say-${L}`] = cap(LETTER_SAYS[L]) + ".";
+  GAME_LINES[`findletter-${L}`] = `Find the letter ${LETTER_SAYS[L]}.`;
+}
+for (const w of SPELL_WORDS) {
+  GAME_LINES[`spell-${w}`] = `Let's spell ${w}!`;
+  GAME_LINES[`spelt-${w}`] = `${[...w].map(L => cap(LETTER_SAYS[L])).join(", ")}. That spells ${w}!`;
+}
+
+// Trace the letter: one animal per capital letter, for "B is for bear!"
+const TRACE_LETTERS = { B: "bear", C: "cat", D: "dog", E: "elephant", F: "frog", G: "giraffe", H: "horse", J: "jellyfish",
+  K: "koala", L: "lion", M: "mouse", O: "owl", P: "pig", R: "rabbit", S: "snake", T: "tiger", W: "whale", Z: "zebra" };
+for (const [L, id] of Object.entries(TRACE_LETTERS)) {
+  const a = ANIMALS.find(x => x.id === id);
+  GAME_LINES[`trace-${L}`] = `Trace the letter ${LETTER_SAYS[L.toLowerCase()]} with your finger!`;
+  GAME_LINES[`traced-${L}`] = `Well done! ${cap(LETTER_SAYS[L.toLowerCase()])} is for ${a.name.toLowerCase()}!`;
+}
+
+// Find the colour (matches the Apple emoji the iPad shows)
+const COLOURS = {
+  red:   ["crab", "ladybird"],
+  orange: ["fox", "tiger"],
+  yellow: ["chick"],
+  green: ["frog", "crocodile", "turtle", "snake"],
+  blue:  ["whale", "dolphin", "butterfly"],
+  pink:  ["flamingo", "pig"],
+  brown: ["bear", "horse", "monkey", "kangaroo", "camel", "owl"],
+  grey:  ["elephant", "rhino", "koala"],
+  white: ["sheep", "polarbear"],
+  "black and white": ["zebra", "panda", "penguin"]
+};
+const COLOUR_SWATCH = { red: "#e5383b", orange: "#f48c06", yellow: "#ffd60a", green: "#52b752", blue: "#3a86ff",
+  pink: "#ff8fab", brown: "#8d5b3a", grey: "#9aa0a6", white: "#ffffff", "black and white": "repeating-linear-gradient(90deg,#111 0 14px,#fff 14px 28px)" };
+for (const [c, ids] of Object.entries(COLOURS)) {
+  const key = c.replace(/ /g, "-");
+  GAME_LINES[`colour-${key}`] = `Find the ${c} animal!`;
+  for (const id of ids) {
+    const a = ANIMALS.find(x => x.id === id);
+    a.colourName = c;
+    GAME_LINES[`col-${id}`] = `${cap(a.plural)} are ${c}.`;
+  }
+}
+
+// Whose baby? Baby names that belong to just a few animals ("calf" has many, so is only used with non-calves)
+const SKIP_BABY = ["hatchling", "larva", "chick", "polyps"];
+for (const a of ANIMALS) {
+  const m = (a.baby.match(/called an? ([a-z]+)/) || [])[1];
+  if (m && !SKIP_BABY.includes(m)) a.babyName = m;
+}
+for (const term of new Set(ANIMALS.map(a => a.babyName).filter(Boolean))) GAME_LINES[`whose-${term}`] = `Whose baby is called ${article(term)}?`;
+
+// Life cycles: put the pictures in order
+const LIFE_CYCLES = [
+  { id: "chicken", name: "the chicken", stages: [["🥚", "An egg."], ["🐣", "The chick hatches."], ["🐤", "A fluffy chick."], ["🐔", "A grown-up hen."]],
+    done: "The egg hatches, the chick grows, and it becomes a hen!" },
+  { id: "butterfly", name: "the butterfly", stages: [["🥚", "A tiny egg."], ["🐛", "A caterpillar."], ["svg:chrysalis", "A chrysalis."], ["🦋", "A butterfly!"]],
+    done: "A caterpillar hatches from the egg, makes a chrysalis, and turns into a butterfly!" },
+  { id: "frog", name: "the frog", stages: [["svg:frogspawn", "Frog eggs."], ["svg:tadpole", "A tadpole."], ["svg:froglet", "A froglet, with legs!"], ["🐸", "A frog."]],
+    done: "Frog eggs hatch into tadpoles. Tadpoles grow legs and become frogs!" },
+  { id: "tree", name: "the tree", stages: [["🌰", "A seed."], ["🌱", "A little sprout."], ["🪴", "A small plant."], ["🌳", "A big tree."]],
+    done: "A seed sprouts, grows bigger and bigger, and becomes a tree!" },
+  { id: "person", name: "a person", stages: [["👶", "A baby."], ["🧒", "A kid."], ["🧑", "A grown-up."], ["🧓", "A grandparent."]],
+    done: "A baby grows into a kid, then a grown-up, then a grandparent!" }
+];
+for (const c of LIFE_CYCLES) {
+  GAME_LINES[`lc-${c.id}`] = `Can you put ${c.name} in order? What comes first?`;
+  GAME_LINES[`lcdone-${c.id}`] = c.done;
+  c.stages.forEach(([, words], i) => { GAME_LINES[`lc-${c.id}-${i}`] = words; });
+}
+
 for (const [k, h] of Object.entries(HABITATS)) {
   GAME_LINES[`home-${k}`] = `Who lives ${h.where}?`;
   GAME_LINES[`odd-${k}`] = `The others all live ${h.where}!`;
 }
 for (const L of new Set(ANIMALS.map(a => a.name[0].toUpperCase()))) GAME_LINES[`letter-${L}`] = `Which animal starts with ${L}?`;
 
-if (typeof module !== "undefined") module.exports = { ANIMALS, HABITATS, narration, FACT_KEYS, factQuestion, factNarration, gameNarration, gameSayings, GAME_LINES };
+if (typeof module !== "undefined") module.exports = { ANIMALS, HABITATS, narration, FACT_KEYS, factQuestion, factNarration, gameNarration, gameSayings, GAME_LINES, RHYMES, SPELL_WORDS, TRACE_LETTERS, COLOURS, LIFE_CYCLES };
