@@ -208,6 +208,14 @@
   .choices.four .tile { width: min(44vw, 170px); }
   .choices.four .tile .pic { width: 90px; height: 90px; font-size: 76px; }
   .choices.four .tile .pic svg { width: 90px; height: 90px; }
+  .sum { display: flex; align-items: center; justify-content: center; gap: 10px; flex-wrap: wrap; }
+  .addside { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  .addside .count { max-width: 240px; }
+  .addside .count span { font-size: 2.6rem; }
+  .addnum { font-size: 3rem; font-weight: 700; color: #4f6fb0; line-height: 1; }
+  .op { font-size: 3.4rem; font-weight: 700; line-height: 1; }
+  .op.q { min-width: 1.2em; color: #e0566b; }
+  .op.got { color: #3aa856; animation: boing .6s ease-out; }
   .menu { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 14px; width: min(100%, 760px); }
   .menu .tile .pic { font-size: 70px; }
   .end-btns { display: flex; gap: 12px; flex-wrap: wrap; justify-content: center; }
@@ -288,8 +296,8 @@
 
 <div class="book" id="book"></div>
 
-<script src="animals.js?v=9"></script>
-<script src="audio-manifest.js?v=9"></script>
+<script src="animals.js?v=11"></script>
+<script src="audio-manifest.js?v=11"></script>
 <script>
 // Cartoon drawings for animals with no emoji
 const SVG = {
@@ -589,6 +597,6 @@ document.getElementById("goExplore").addEventListener("click", () => {
 });
 document.getElementById("backHome").addEventListener("click", showHome);
 </script>
-<script src="games.js?v=9"></script>
+<script src="games.js?v=11"></script>
 </body>
 </html>

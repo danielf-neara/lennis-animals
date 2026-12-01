@@ -5,7 +5,7 @@
 //   node tools/make-audio.cjs --voice "Name" [--only lion,cow] [--force]
 //                                                        narrator files -> voice/<id>.mp3
 //   node tools/make-audio.cjs --voice "Name" --more      fact button files -> voice/<id>-eats|baby|home|fun.mp3
-//   node tools/make-audio.cjs --voice "Name" --game      sound game lines -> voice/game-<id>.mp3 and game-ask/again/done
+//   node tools/make-audio.cjs --voice "Name" --game      game lines -> voice/game-*.mp3, plus per-animal answers (<id>-eats-a, -home-a, -letter, -awake, -size)
 //                                                        (--more / --game replace the sleep narration for that run)
 //   node tools/make-audio.cjs --voice "Name" --say       spoken sound line for silent animals with no sound file -> voice/<id>-say.mp3
 //   node tools/make-audio.cjs --mac Karen [--more|--game|--say]
@@ -23,7 +23,7 @@ const fs = require("fs");
 const path = require("path");
 const os = require("os");
 const { execFileSync } = require("child_process");
-const { ANIMALS, narration, FACT_KEYS, factNarration, gameNarration, GAME_LINES } = require("../animals.js");
+const { ANIMALS, narration, FACT_KEYS, factNarration, gameSayings, GAME_LINES } = require("../animals.js");
 
 const ROOT = path.join(__dirname, "..");
 const args = process.argv.slice(2);
@@ -85,7 +85,7 @@ function voiceJobs() {
     .map(a => ({ file: `${a.id}-say`, text: a.say }));
   if (flag("--game")) return [
     ...Object.entries(GAME_LINES).filter(([k]) => !only || only.has(k)).map(([k, text]) => ({ file: `game-${k}`, text })),
-    ...animals.map(a => ({ file: `game-${a.id}`, text: gameNarration(a) }))
+    ...animals.flatMap(gameSayings)
   ];
   return animals.map(a => ({ file: a.id, text: narration(a) }));
 }

@@ -435,12 +435,32 @@ const factNarration = (a, key) => `${factQuestion(a, key)} ${a[key]}`;
 
 // Sound game lines. "It's a koala!": voice/game-<id>.mp3. Shared prompts: voice/game-<key>.mp3
 const article = name => (/^[aeiou]/i.test(name) ? "an " : "a ") + name.toLowerCase();
-const gameNarration = a => `Yes! It's ${article(a.name)}!`;
+const gameNarration = a => `It's ${article(a.name)}!`;
+
+// What the games say about the animal that was tapped, after "Yes!" or "No!". voice/<file>.mp3
+const SIZE_WORDS = { 1: "tiny", 2: "small", 3: "small", 4: "medium-sized", 5: "medium-sized",
+                     6: "big", 7: "big", 8: "very big", 9: "huge", 10: "enormous" };
+const cap = t => t[0].toUpperCase() + t.slice(1);
+function gameSayings(a) {
+  const out = [
+    { file: `game-${a.id}`, text: gameNarration(a) },
+    { file: `${a.id}-eats-a`, text: a.eats },
+    { file: `${a.id}-home-a`, text: a.home },
+    { file: `${a.id}-letter`, text: `${a.name} starts with ${a.name[0].toUpperCase()}.` }
+  ];
+  if (a.awake) out.push({ file: `${a.id}-awake`, text: `${cap(a.plural)} are awake ${a.awake === "night" ? "at night" : "in the daytime"}.` });
+  if (a.size) out.push({ file: `${a.id}-size`, text: `${cap(a.plural)} are ${SIZE_WORDS[a.size]}.` });
+  return out;
+}
 const GAME_LINES = {
   ask: "Who makes that sound?",
-  again: "Hmm, not that one. Listen again!",
+  again: "Now listen again!",
   done: "Wow, well done! You got them all!",
-  tryagain: "Hmm, not that one. Try again!",
+  tryagain: "Try again!",
+  yes: "Yes!",
+  no: "No!",
+  countwrong: "Let's count them together.",
+  findnum: "Now find that number!",
   welldone: "Well done!",
   night: "Who is awake at night?",
   day: "Who is awake in the daytime?",
@@ -458,10 +478,17 @@ const GAME_LINES = {
 ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"].forEach((w, i) => {
   GAME_LINES[`num-${i + 1}`] = w[0].toUpperCase() + w.slice(1) + "!";
 });
+// Adding game: every a + b up to 10
+const NUM_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
+GAME_LINES.countall = "Let's count them all together.";
+for (let x = 1; x < 10; x++) for (let y = 1; x + y <= 10; y++) {
+  GAME_LINES[`plus-${x}-${y}`] = `What is ${NUM_WORDS[x]} plus ${NUM_WORDS[y]}?`;
+  GAME_LINES[`sum-${x}-${y}`] = `${cap(NUM_WORDS[x])} plus ${NUM_WORDS[y]} is ${NUM_WORDS[x + y]}!`;
+}
 for (const [k, h] of Object.entries(HABITATS)) {
   GAME_LINES[`home-${k}`] = `Who lives ${h.where}?`;
-  GAME_LINES[`odd-${k}`] = `Yes! The others all live ${h.where}!`;
+  GAME_LINES[`odd-${k}`] = `The others all live ${h.where}!`;
 }
 for (const L of new Set(ANIMALS.map(a => a.name[0].toUpperCase()))) GAME_LINES[`letter-${L}`] = `Which animal starts with ${L}?`;
 
-if (typeof module !== "undefined") module.exports = { ANIMALS, HABITATS, narration, FACT_KEYS, factQuestion, factNarration, gameNarration, GAME_LINES };
+if (typeof module !== "undefined") module.exports = { ANIMALS, HABITATS, narration, FACT_KEYS, factQuestion, factNarration, gameNarration, gameSayings, GAME_LINES };

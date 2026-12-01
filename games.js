@@ -14,6 +14,9 @@ const shuffle = arr => arr.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[
 const line = key => voiceOr(`voice/game-${key}.mp3`, GAME_LINES[key]);
 const animalLine = a => voiceOr(`voice/game-${a.id}.mp3`, gameNarration(a));
 const playSound = a => playFile(`sounds/${a.id}.mp3`);
+// Per-animal answers ("Frogs eat bugs...", "Owls are awake at night."): voice/<file>.mp3
+const SAYINGS = Object.fromEntries(ANIMALS.flatMap(gameSayings).map(j => [j.file, j.text]));
+const saying = file => voiceOr(`voice/${file}.mp3`, SAYINGS[file]);
 // Run steps one after another, stopping if something else starts playing
 async function seq(...steps) {
   const me = playId;
@@ -43,6 +46,8 @@ function pickRound(q, rights, wrongs, nWrong, okTogether = (x, y) => x.id !== y.
 // Two-way questions take turns (night, day, night...), starting with a random one
 const alternate = (q, two) => { q.flip = q.flip ?? Math.round(Math.random()); return two[(q.round + q.flip) % 2]; };
 
+const r_sound = a => seq(() => animalLine(a), () => playSound(a));
+
 const animalChoice = a => ({ id: a.id, bg: a.colour, label: a.name,
   html: `<div class="pic">${pic(a)}</div><div class="name">${a.name}</div>` });
 const bigIcon = ic => `<div class="bigic">${ic}</div>`;
@@ -57,8 +62,9 @@ const GAMES = [
       return {
         title: "Who makes this sound?", answer: answer.id, choices: choices.map(animalChoice),
         ask: () => seq(() => playSound(answer), () => line("ask")),
-        retry: () => seq(() => line("again"), () => playSound(answer)),
-        praise: () => animalLine(answer)
+        // Wrong: "No! It's a koala!" + the koala's sound, then the right sound again
+        explain: a => r_sound(a), retry: () => seq(() => line("again"), () => playSound(answer)),
+        praise: () => seq(() => line("yes"), () => animalLine(answer))
       };
     } },
 
@@ -73,7 +79,7 @@ const GAMES = [
       return {
         title: `Who lives ${HABITATS[h].where}?`, big: bigIcon(HABITATS[h].ic),
         answer: answer.id, choices: choices.map(animalChoice),
-        ask: () => line(`home-${h}`), praise: () => animalLine(answer)
+        ask: () => line(`home-${h}`), explain: a => saying(`${a.id}-home-a`)
       };
     } },
 
@@ -87,7 +93,7 @@ const GAMES = [
         title: when === "night" ? "Who is awake at night?" : "Who is awake in the daytime?",
         big: bigIcon(when === "night" ? "🌙" : "☀️"), dark: when === "night",
         answer: answer.id, choices: choices.map(animalChoice),
-        ask: () => line(when), praise: () => animalLine(answer)
+        ask: () => line(when), explain: a => saying(`${a.id}-awake`)
       };
     } },
 
@@ -105,15 +111,34 @@ const GAMES = [
         choices: shuffle([...opts]).map(m => ({ id: String(m), bg: "#fff", label: String(m), html: `<div class="num">${m}</div>` })),
         ask: () => line("count"),
         // Count along: each picture lights up as its number is said
-        praise: async () => {
-          const spans = gameEl.querySelectorAll(".count span"), me = playId;
-          for (let i = 0; i < n; i++) {
-            if (me !== playId) return;
-            spans[i].classList.add("lit");
-            await line(`num-${i + 1}`);
-          }
-          if (me === playId) await line("welldone");
-        }
+        praise: () => seq(() => line("yes"), () => countAlong(n), () => line("welldone")),
+        wrong: () => seq(() => line("no"), () => line("countwrong"), () => countAlong(n), () => line("findnum"))
+      };
+    } },
+
+  { id: "add", ic: "➕", name: "Adding up", bg: "#c4e3f5",
+    make(q) {
+      // 5 sums that get a little harder each round: totals 2-3, 4-5, 6-7, 8-9, then 10
+      if (!q.sums) {
+        const all = [];
+        for (let x = 1; x < 10; x++) for (let y = 1; x + y <= 10; y++) all.push([x, y]);
+        q.sums = [[2, 3], [4, 5], [6, 7], [8, 9], [10, 10]].map(([lo, hi]) => rand(all.filter(([x, y]) => x + y >= lo && x + y <= hi)));
+      }
+      const [x, y] = q.sums[q.round], n = x + y;
+      const a = rand(ANIMALS.filter(z => !z.svg));
+      const group = k => `<div class="addside"><div class="count">${Array.from({ length: k }, () => `<span>${pic(a)}</span>`).join("")}</div><div class="addnum">${k}</div></div>`;
+      const opts = new Set([n]);
+      while (opts.size < 3) { const m = n + rand([-2, -1, 1, 2]); if (m >= 1 && m <= 10) opts.add(m); }
+      return {
+        title: `What is ${x} + ${y}?`,
+        big: `<div class="sum">${group(x)}<div class="op">+</div>${group(y)}<div class="op">=</div><div class="op q">?</div></div>`,
+        answer: String(n), choiceClass: "nums",
+        choices: shuffle([...opts]).map(m => ({ id: String(m), bg: "#fff", label: String(m), html: `<div class="num">${m}</div>` })),
+        ask: () => line(`plus-${x}-${y}`),
+        // Right or wrong, count every animal on both sides, then say the sum
+        praise: () => seq(() => line("yes"), () => countAlong(n), () => line(`sum-${x}-${y}`)),
+        wrong: () => seq(() => line("no"), () => line("countall"), () => countAlong(n), () => line(`sum-${x}-${y}`), () => line("findnum")),
+        onRight: () => { const qm = gameEl.querySelector(".op.q"); if (qm) { qm.textContent = n; qm.classList.add("got"); } }
       };
     } },
 
@@ -130,7 +155,7 @@ const GAMES = [
         title: what === "plants" ? "Who eats plants?" : "Who eats other animals?",
         big: bigIcon(what === "plants" ? "🥬" : "🍖"),
         answer: answer.id, choices: choices.map(animalChoice),
-        ask: () => line(what), praise: () => animalLine(answer)
+        ask: () => line(what), explain: a => saying(`${a.id}-eats-a`)
       };
     } },
 
@@ -144,7 +169,7 @@ const GAMES = [
         answer: answer.id,
         choices: choices.map(a => ({ ...animalChoice(a),
           html: `<div class="pic">${pic(a)}</div><div class="name"><span class="first">${a.name[0]}</span>${a.name.slice(1)}</div>` })),
-        ask: () => line(`letter-${L}`), praise: () => animalLine(answer)
+        ask: () => line(`letter-${L}`), explain: a => saying(`${a.id}-letter`)
       };
     } },
 
@@ -160,7 +185,8 @@ const GAMES = [
         title: big === "bigger" ? "Who is bigger?" : "Who is smaller?",
         big: bigIcon(big === "bigger" ? "⬆️" : "⬇️"),
         answer: answer.id, choices: shuffle([x, y]).map(animalChoice),
-        ask: () => line(big), praise: () => animalLine(answer)
+        ask: () => line(big),
+        explain: a => seq(() => saying(`${a.id}-size`), () => saying(`${(a === x ? y : x).id}-size`))
       };
     } },
 
@@ -174,10 +200,21 @@ const GAMES = [
       return {
         title: "Which one doesn't belong?", answer: odd.id, choiceClass: "four",
         choices: shuffle([...same, odd]).map(animalChoice),
-        ask: () => line("odd"), praise: () => line(`odd-${h}`)
+        ask: () => line("odd"), explain: a => saying(`${a.id}-home-a`),
+        praise: () => seq(() => line("yes"), () => line(`odd-${h}`), () => saying(`${odd.id}-home-a`))
       };
     } },
 ];
+
+async function countAlong(n) {
+  const spans = gameEl.querySelectorAll(".count span"), me = playId;
+  spans.forEach(sp => sp.classList.remove("lit"));
+  for (let i = 0; i < n; i++) {
+    if (me !== playId) return;
+    spans[i].classList.add("lit");
+    await line(`num-${i + 1}`);
+  }
+}
 
 // ---- Menu ----
 function openMenu() {
@@ -246,16 +283,21 @@ async function choose(tile) {
   if (!quiz || quiz.locked) return;
   const r = quiz.cur;
   stopAll();
+  const tapped = ANIMALS.find(a => a.id === tile.dataset.id);
   if (tile.dataset.id !== r.answer) {
     tile.classList.add("wrong");
-    return ask(r.retry || (() => seq(() => line("tryagain"), r.ask)));
+    // "No!", what's true about the one they tapped, then try again
+    if (r.wrong) return ask(r.wrong);
+    return ask(() => seq(() => line("no"), () => r.explain(tapped), r.retry || (() => line("tryagain"))));
   }
   quiz.locked = true;
   const me = playId;
   tile.classList.add("right");
   gameEl.querySelectorAll(".choices .tile").forEach(t => { if (t !== tile) t.classList.add("fade"); });
   gameEl.querySelector(".stars").innerHTML = starsHtml(quiz.round + 1);
-  await r.praise();
+  if (r.onRight) r.onRight();
+  // "Yes!" and what's true about it
+  await (r.praise ? r.praise() : seq(() => line("yes"), () => r.explain(tapped)));
   await wait(600);
   if (me !== playId || !quiz) return;
   quiz.round++;
@@ -311,7 +353,7 @@ function startMemory(g) {
     if (match) {
       x.classList.add("done"); y.classList.add("done"); found++;
       gameEl.querySelector(".stars").innerHTML = starsHtml(found, PAIRS);
-      await animalLine(a);
+      await seq(() => line("yes"), () => animalLine(a));
       busy = false;
       if (found === PAIRS && me === playId) { await wait(400); finishGame(g); }
     } else {
