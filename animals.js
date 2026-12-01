@@ -451,7 +451,9 @@ const GAME_LINES = {
   count: "How many can you count?",
   odd: "Which one doesn't belong?",
   memory: "Find the pairs! Tap two cards.",
-  pair: "You found a pair!"
+  pair: "You found a pair!",
+  "go-explore": "Animal Explorer!",
+  "go-games": "Game time!"
 };
 ["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"].forEach((w, i) => {
   GAME_LINES[`num-${i + 1}`] = w[0].toUpperCase() + w.slice(1) + "!";

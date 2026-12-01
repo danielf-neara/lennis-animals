@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Makes the audio files for Lenni's Animals using ElevenLabs, then rewrites audio-manifest.js.
+// Makes the audio files for Lenni & Arlo's Animal Adventures using ElevenLabs, then rewrites audio-manifest.js.
 //
 //   node tools/make-audio.cjs --list-voices             show available voices
 //   node tools/make-audio.cjs --voice "Name" [--only lion,cow] [--force]

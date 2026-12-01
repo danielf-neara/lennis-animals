@@ -1,8 +1,8 @@
-# Lenni's Animals
+# Lenni & Arlo's Animal Adventures
 
-Tap-an-animal game for Lenni (5). 64 animals. Each tile plays the animal's sound. After the sound, big icon buttons appear: 🛏️ Sleep, 🍎 Food, 🍼 Baby, 🏠 Home, ⭐ Wow. Each shows and reads out one fact. Single `index.html`, no build step.
+Animal app for Lenni (5) and Arlo. Home page has two big picture buttons (they can't read yet): 🔍🐾 **Animal Explorer** (64 animals) and 🎲 **Game Time**. Every screen has a ⬅️ back arrow. Repo and URL are still `lennis-animals`. Each tile plays the animal's sound. After the sound, big icon buttons appear: 🛏️ Sleep, 🍎 Food, 🍼 Baby, 🏠 Home, ⭐ Wow. Each shows and reads out one fact. Plain `index.html` + `animals.js` + `games.js`, no build step.
 
-- **Games:** 🎮 Games button opens a menu of 9 games, all in `games.js`. 5 rounds each (memory: 6 pairs), stars, 🎉 at the end:
+- **Games:** 🎲 Game Time opens a menu of 9 games, all in `games.js`. 5 rounds each (memory: 6 pairs), stars, 🎉 at the end:
   - 🔊 Who makes this sound? · 🏠 Where do I live? · 🌙 Awake at night? · 🔢 How many? (counts along on a right answer) · 🃏 Memory match · 🥕 Plants or meat? · 🔤 Starts with… · 🐘 Big or small? · 🤔 Odd one out
   - Driven by `TAGS` (habitat, day/night, diet, size) and `HABITATS` in `animals.js`. `null` leaves an animal out of a game when the answer isn't clear-cut. `HABITATS[...].near` stops look-alike habitats (forest vs Aussie bush) being used as wrong answers for each other
   - Sound-alike animals (`ALIKE` in `games.js`) are never offered together in the sound game

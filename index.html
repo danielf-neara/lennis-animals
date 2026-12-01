@@ -4,8 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="Animals">
-<title>Lenni's Animals</title>
+<meta name="apple-mobile-web-app-title" content="Adventures">
+<title>Lenni &amp; Arlo's Animal Adventures</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
 <style>
@@ -59,6 +59,33 @@
     font: inherit; font-size: 1rem; border: 2px solid var(--ink); background: transparent;
     color: var(--ink); border-radius: 999px; padding: 8px 18px; cursor: pointer; opacity: .7;
   }
+
+  /* Home page */
+  .home { min-height: 100vh; min-height: 100dvh; display: flex; flex-direction: column; align-items: center;
+    justify-content: center; gap: 18px; padding: 24px 16px; text-align: center; }
+  .home[hidden], .explore[hidden] { display: none; }
+  .logo { font-size: clamp(2.6rem, 9vw, 4rem); display: flex; gap: 6px; }
+  .logo span { display: inline-block; animation: bob 2.4s ease-in-out infinite; }
+  .logo span:nth-child(2) { animation-delay: .3s } .logo span:nth-child(3) { animation-delay: .6s }
+  .logo span:nth-child(4) { animation-delay: .9s } .logo span:nth-child(5) { animation-delay: 1.2s }
+  @keyframes bob { 0%,100% { transform: translateY(0) } 50% { transform: translateY(-10px) } }
+  .home h1 { font-size: clamp(1.6rem, 5vw, 2.4rem); line-height: 1.15; }
+  .home .big-title { font-size: 1.6em; color: #e0566b; }
+  .home-btns { display: flex; gap: 22px; flex-wrap: wrap; justify-content: center; width: 100%; max-width: 900px; }
+  .home-btn {
+    flex: 1 1 300px; max-width: 420px; min-height: min(42vh, 340px); border: none; border-radius: 40px; cursor: pointer;
+    font: inherit; color: var(--ink); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+    box-shadow: 0 10px 0 rgba(0,0,0,.14); transition: transform .12s;
+  }
+  .home-btn:active { transform: scale(.95); }
+  .home-btn.explore { background: #c9efd9; }
+  .home-btn.play { background: #ffd59e; }
+  .hb-ic { font-size: clamp(5rem, 14vw, 7.5rem); line-height: 1; display: flex; gap: 4px; }
+  .hb-ic span { display: inline-block; animation: bob 2s ease-in-out infinite; }
+  .hb-ic span + span { animation-delay: .5s; }
+  .hb-row { font-size: 2.2rem; letter-spacing: 4px; }
+  .hb-lb { font-size: clamp(1.6rem, 4vw, 2.2rem); font-weight: 700; }
+  .back-btn { position: fixed; top: 14px; left: 14px; z-index: 5; width: 64px; height: 64px; font-size: 2rem; background: #fff; }
 
   /* Pop-up card */
   .overlay {
@@ -200,7 +227,7 @@
   .book { display: none; }
   @media print {
     @page { size: A4; margin: 18mm; }
-    header, .grid, footer, .overlay, .game { display: none !important; }
+    .home, .explore, .overlay, .game { display: none !important; }
     body { background: #fff; }
     .book { display: block; }
     .page {
@@ -222,18 +249,36 @@
 </head>
 <body>
 
-<header>
-  <h1>Lenni's Animals</h1>
-  <p>Tap an animal to hear it!</p>
-  <button class="play-btn" id="gameBtn">🎮 Games</button>
-</header>
+<!-- Home page: two giant picture buttons, so Lenni and Arlo don't need to read -->
+<section class="home" id="home">
+  <div class="logo" aria-hidden="true"><span>🦁</span><span>🐨</span><span>🐘</span><span>🦒</span><span>🐬</span></div>
+  <h1>Lenni &amp; Arlo's<br><span class="big-title">Animal Adventures</span></h1>
+  <div class="home-btns">
+    <button class="home-btn explore" id="goExplore" aria-label="Animal Explorer">
+      <span class="hb-ic"><span>🔍</span><span>🐾</span></span>
+      <span class="hb-row" aria-hidden="true">🦊 🐢 🦉</span>
+      <span class="hb-lb">Animal Explorer</span>
+    </button>
+    <button class="home-btn play" id="goGames" aria-label="Game Time">
+      <span class="hb-ic"><span>🎲</span><span>🎮</span></span>
+      <span class="hb-row" aria-hidden="true">⭐ 🃏 🔢</span>
+      <span class="hb-lb">Game Time</span>
+    </button>
+  </div>
+</section>
 
-<main class="grid" id="grid"></main>
-
-<footer>
-  <button class="small-btn" id="printBtn">🖨️ Print as a book</button>
-  <p><a href="credits.html" style="color:inherit;opacity:.5;font-size:.9rem">Sound credits</a></p>
-</footer>
+<section class="explore" id="explore" hidden>
+  <button class="round back-btn" id="backHome" aria-label="Back to home">⬅️</button>
+  <header>
+    <h1>🔍 Animal Explorer</h1>
+    <p>Tap an animal to hear it!</p>
+  </header>
+  <main class="grid" id="grid"></main>
+  <footer>
+    <button class="small-btn" id="printBtn">🖨️ Print as a book</button>
+    <p><a href="credits.html" style="color:inherit;opacity:.5;font-size:.9rem">Sound credits</a></p>
+  </footer>
+</section>
 
 <div class="overlay" id="overlay">
   <div class="card" id="card"></div>
@@ -243,8 +288,8 @@
 
 <div class="book" id="book"></div>
 
-<script src="animals.js?v=8"></script>
-<script src="audio-manifest.js?v=8"></script>
+<script src="animals.js?v=9"></script>
+<script src="audio-manifest.js?v=9"></script>
 <script>
 // Cartoon drawings for animals with no emoji
 const SVG = {
@@ -517,7 +562,7 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closeCard();
 // ---- Printable book ----
 const book = document.getElementById("book");
 book.innerHTML =
-  `<section class="page cover"><div class="bp">📖</div><h1>Lenni's Animals</h1><p class="bq">What do they say? Do they sleep?</p></section>` +
+  `<section class="page cover"><div class="bp">📖</div><h1>Lenni &amp; Arlo's Animal Adventures</h1><p class="bq">What do they say? Do they sleep?</p></section>` +
   ANIMALS.map(a => `
     <section class="page">
       <div class="bp">${pic(a)}</div>
@@ -528,7 +573,22 @@ book.innerHTML =
       <ul class="bm">${MORE_ROWS.map(([k, ic]) => `<li>${ic} <b>${factQuestion(a, k)}</b> ${a[k]}</li>`).join("")}</ul>
     </section>`).join("");
 document.getElementById("printBtn").addEventListener("click", () => window.print());
+
+// ---- Home page <-> Animal Explorer. Game Time is wired up in games.js ----
+const homeEl = document.getElementById("home"), exploreEl = document.getElementById("explore");
+const sayLine = key => voiceOr(`voice/game-${key}.mp3`, GAME_LINES[key]);
+function showHome() {
+  closeCard();
+  exploreEl.hidden = true; homeEl.hidden = false;
+  window.scrollTo(0, 0);
+}
+document.getElementById("goExplore").addEventListener("click", () => {
+  homeEl.hidden = true; exploreEl.hidden = false;
+  window.scrollTo(0, 0);
+  sayLine("go-explore");
+});
+document.getElementById("backHome").addEventListener("click", showHome);
 </script>
-<script src="games.js?v=8"></script>
+<script src="games.js?v=9"></script>
 </body>
 </html>

@@ -205,6 +205,8 @@ window.AUDIO = {
     "game-fox",
     "game-frog",
     "game-giraffe",
+    "game-go-explore",
+    "game-go-games",
     "game-goat",
     "game-gorilla",
     "game-hedgehog",

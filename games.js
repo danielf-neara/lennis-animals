@@ -1,4 +1,4 @@
-// Lenni's Animals: learning games. Loaded after the main script in index.html, and uses its
+// Lenni & Arlo's Animal Adventures: learning games. Loaded after the main script in index.html, and uses its
 // pic(), playFile(), voiceOr(), stopAll(), wait() and playId.
 //
 // Most games are "pick the right one": a question, then 2-4 big choices. Each game's make() returns
@@ -184,8 +184,8 @@ function openMenu() {
   stopAll();
   gameEl.classList.add("open"); gameEl.classList.remove("dark");
   gameEl.innerHTML = `
-    <div class="card-btns"><button class="round" id="gClose" aria-label="Close games">✕</button></div>
-    <h2>🎮 Games</h2>
+    <button class="round back-btn" id="gClose" aria-label="Back to home">⬅️</button>
+    <h2>🎲 Game Time</h2>
     <div class="menu">${GAMES.filter(g => !g.ok || g.ok()).map(g => `
       <button class="tile" data-game="${g.id}" style="background:${g.bg}" aria-label="${g.name}">
         <div class="pic">${g.ic}</div><div class="name">${g.name}</div>
@@ -204,12 +204,10 @@ function startGame(g) {
   quiz = { game: g, round: 0, used: new Set() };
   quizRound();
 }
-const topBtns = `<div class="card-btns">
-  <button class="round" id="gMenu" aria-label="All games">🎮</button>
-  <button class="round" id="gClose" aria-label="Close games">✕</button></div>`;
+// In a game, the back arrow goes to the games menu; in the menu, it goes home
+const topBtns = `<button class="round back-btn" id="gMenu" aria-label="Back to games">⬅️</button>`;
 function bindTop() {
   gameEl.querySelector("#gMenu").onclick = openMenu;
-  gameEl.querySelector("#gClose").onclick = closeGame;
 }
 function starsHtml(n, total = ROUNDS) {
   return Array.from({ length: total }, (_, i) =>
@@ -324,5 +322,5 @@ function startMemory(g) {
   });
 }
 
-document.getElementById("gameBtn").addEventListener("click", openMenu);
+document.getElementById("goGames").addEventListener("click", () => { openMenu(); line("go-games"); });
 document.addEventListener("keydown", e => { if (e.key === "Escape" && gameEl.classList.contains("open")) closeGame(); });
