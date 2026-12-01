@@ -328,6 +328,93 @@ const MORE = {
 };
 ANIMALS.forEach(a => Object.assign(a, MORE[a.id]));
 
+// Tags for the learning games. null = not clear-cut, so that animal is left out of that game.
+//   home   = where it lives (see HABITATS)
+//   awake  = "day" or "night"
+//   diet   = "plants", "animals" (meat, fish or bugs) or "both"
+//   size   = 1 (tiny bug) to 10 (whale). "Bigger or smaller" only compares animals 2+ apart
+const TAGS = {
+  //            home         awake    diet       size
+  jellyfish:  ["ocean",     null,    "animals", null],
+  owl:        ["forest",    "night", "animals", 3],
+  cow:        ["farm",      "day",   "plants",  8],
+  horse:      ["farm",      "day",   "plants",  8],
+  stingray:   ["ocean",     null,    "animals", null],
+  turtle:     ["ocean",     null,    null,      null],
+  dog:        [null,        null,    null,      5],
+  lion:       ["grassland", null,    "animals", 7],
+  lemur:      ["forest",    "day",   "plants",  4],
+  springbok:  ["grassland", "day",   "plants",  5],
+  hippo:      ["river",     "night", "plants",  9],
+  dolphin:    ["ocean",     null,    "animals", 7],
+  giraffe:    ["grassland", "day",   "plants",  9],
+  koala:      ["bush",      "night", "plants",  4],
+  otter:      ["ocean",     null,    "animals", 5],
+  bat:        [null,        "night", "both",    2],
+  fish:       [null,        null,    null,      null],
+  octopus:    ["ocean",     null,    "animals", null],
+  cat:        [null,        null,    "animals", 4],
+  pig:        ["farm",      "day",   "both",    6],
+  sheep:      ["farm",      "day",   "plants",  5],
+  duck:       [null,        null,    "both",    3],
+  rooster:    ["farm",      "day",   "both",    3],
+  elephant:   ["grassland", null,    "plants",  9],
+  monkey:     ["forest",    "day",   "both",    4],
+  frog:       ["river",     null,    "animals", 2],
+  wolf:       ["forest",    null,    "animals", 6],
+  bee:        ["garden",    "day",   "plants",  1],
+  kangaroo:   ["bush",      null,    "plants",  6],
+  kookaburra: ["bush",      "day",   "animals", 3],
+  penguin:    ["ocean",     null,    "animals", 3],
+  whale:      ["ocean",     null,    "animals", 10],
+  bear:       ["forest",    null,    "both",    7],
+  snake:      [null,        null,    "animals", null],
+  tiger:      ["forest",    null,    "animals", 7],
+  zebra:      ["grassland", "day",   "plants",  8],
+  gorilla:    ["forest",    "day",   "plants",  7],
+  rhino:      ["grassland", null,    "plants",  9],
+  crocodile:  ["river",     null,    "animals", 7],
+  parrot:     [null,        "day",   "plants",  3],
+  flamingo:   ["river",     "day",   "animals", 4],
+  seal:       ["ocean",     null,    "animals", 6],
+  shark:      ["ocean",     null,    "animals", null],
+  mouse:      [null,        "night", "plants",  2],
+  rabbit:     [null,        null,    "plants",  3],
+  donkey:     ["farm",      "day",   "plants",  7],
+  panda:      ["forest",    null,    "plants",  7],
+  sloth:      ["forest",    null,    "plants",  4],
+  hedgehog:   ["garden",    "night", "animals", 3],
+  wombat:     ["bush",      "night", "plants",  5],
+  platypus:   [null,        "night", "animals", 3],
+  emu:        ["bush",      "day",   "both",    6],
+  goat:       ["farm",      "day",   "plants",  5],
+  fox:        [null,        "night", "both",    4],
+  polarbear:  ["snow",      null,    "animals", 8],
+  camel:      ["desert",    "day",   "plants",  8],
+  peacock:    [null,        "day",   "both",    4],
+  eagle:      [null,        "day",   "animals", 4],
+  butterfly:  ["garden",    "day",   "plants",  1],
+  ladybird:   ["garden",    "day",   "animals", 1],
+  snail:      ["garden",    "night", "plants",  1],
+  crab:       ["ocean",     null,    "both",    2],
+  chick:      ["farm",      "day",   "both",    2],
+  echidna:    ["bush",      null,    "animals", 3],
+};
+ANIMALS.forEach(a => { const t = TAGS[a.id] || []; Object.assign(a, { habitat: t[0], awake: t[1], diet: t[2], size: t[3] }); });
+
+// Habitats for "Where do I live?" and "Odd one out". `near` = too alike to use as wrong answers for each other
+const HABITATS = {
+  ocean:     { ic: "🌊", where: "in the ocean",            near: ["river"] },
+  river:     { ic: "🏞️", where: "in rivers and lakes",     near: ["ocean"] },
+  farm:      { ic: "🚜", where: "on a farm",               near: ["garden"] },
+  garden:    { ic: "🌼", where: "in the garden",           near: ["farm"] },
+  forest:    { ic: "🌳", where: "in the forest",           near: ["bush"] },
+  bush:      { ic: "🦘", where: "in the Aussie bush",      near: ["forest", "desert"] },
+  grassland: { ic: "🌾", where: "on the grasslands",       near: [] },
+  snow:      { ic: "❄️", where: "in the snow",             near: [] },
+  desert:    { ic: "🏜️", where: "in the desert",           near: ["bush"] },
+};
+
 // What the narrator says after the animal sound (used for ElevenLabs voice files and the device voice)
 function narration(a) {
   return (a.silent ? a.say + " " : "") + `Do ${a.plural} sleep? ${a.answer} ${a.fact}`;
@@ -352,7 +439,27 @@ const gameNarration = a => `Yes! It's ${article(a.name)}!`;
 const GAME_LINES = {
   ask: "Who makes that sound?",
   again: "Hmm, not that one. Listen again!",
-  done: "Wow, well done! You got them all!"
+  done: "Wow, well done! You got them all!",
+  tryagain: "Hmm, not that one. Try again!",
+  welldone: "Well done!",
+  night: "Who is awake at night?",
+  day: "Who is awake in the daytime?",
+  plants: "Who eats plants?",
+  animals: "Who eats other animals?",
+  bigger: "Who is bigger?",
+  smaller: "Who is smaller?",
+  count: "How many can you count?",
+  odd: "Which one doesn't belong?",
+  memory: "Find the pairs! Tap two cards.",
+  pair: "You found a pair!"
 };
+["one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"].forEach((w, i) => {
+  GAME_LINES[`num-${i + 1}`] = w[0].toUpperCase() + w.slice(1) + "!";
+});
+for (const [k, h] of Object.entries(HABITATS)) {
+  GAME_LINES[`home-${k}`] = `Who lives ${h.where}?`;
+  GAME_LINES[`odd-${k}`] = `Yes! The others all live ${h.where}!`;
+}
+for (const L of new Set(ANIMALS.map(a => a.name[0].toUpperCase()))) GAME_LINES[`letter-${L}`] = `Which animal starts with ${L}?`;
 
-if (typeof module !== "undefined") module.exports = { ANIMALS, narration, FACT_KEYS, factQuestion, factNarration, gameNarration, GAME_LINES };
+if (typeof module !== "undefined") module.exports = { ANIMALS, HABITATS, narration, FACT_KEYS, factQuestion, factNarration, gameNarration, GAME_LINES };

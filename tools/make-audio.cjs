@@ -85,7 +85,7 @@ function voiceJobs() {
     .map(a => ({ file: `${a.id}-say`, text: a.say }));
   if (flag("--game")) return [
     ...Object.entries(GAME_LINES).filter(([k]) => !only || only.has(k)).map(([k, text]) => ({ file: `game-${k}`, text })),
-    ...animals.filter(a => !a.silent).map(a => ({ file: `game-${a.id}`, text: gameNarration(a) }))
+    ...animals.map(a => ({ file: `game-${a.id}`, text: gameNarration(a) }))
   ];
   return animals.map(a => ({ file: a.id, text: narration(a) }));
 }

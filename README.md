@@ -2,7 +2,10 @@
 
 Tap-an-animal game for Lenni (5). 64 animals. Each tile plays the animal's sound. After the sound, big icon buttons appear: 🛏️ Sleep, 🍎 Food, 🍼 Baby, 🏠 Home, ⭐ Wow. Each shows and reads out one fact. Single `index.html`, no build step.
 
-- **Sound game:** "Who makes this sound?" button. 5 rounds: hear a sound, tap the right animal out of 3. Only uses animals with a real or AI sound file (not the silent ones). Sound-alike animals (dog/wolf/fox etc, see `ALIKE` in `index.html`) are never offered together
+- **Games:** 🎮 Games button opens a menu of 9 games, all in `games.js`. 5 rounds each (memory: 6 pairs), stars, 🎉 at the end:
+  - 🔊 Who makes this sound? · 🏠 Where do I live? · 🌙 Awake at night? · 🔢 How many? (counts along on a right answer) · 🃏 Memory match · 🥕 Plants or meat? · 🔤 Starts with… · 🐘 Big or small? · 🤔 Odd one out
+  - Driven by `TAGS` (habitat, day/night, diet, size) and `HABITATS` in `animals.js`. `null` leaves an animal out of a game when the answer isn't clear-cut. `HABITATS[...].near` stops look-alike habitats (forest vs Aussie bush) being used as wrong answers for each other
+  - Sound-alike animals (`ALIKE` in `games.js`) are never offered together in the sound game
 - **Pictures:** Apple/system emoji, plus hand-drawn SVGs for animals with no emoji (stingray, lemur, springbok, kookaburra, wombat, platypus, emu, echidna)
 - **Animal sounds:** `sounds/<id>.mp3`. 28 are real Wikimedia Commons recordings (trimmed, levelled; see `credits.html`). 13 are ElevenLabs AI sound effects. The 5 newest silent animals (butterfly, ladybird, snail, crab, echidna) have no sound file yet, so the device voice says their line
 - **Narration:** every spoken line is a recorded file, because iPads mute the built-in device voice when the silent switch is on. Sleep facts for the original 52 animals: ElevenLabs "Alice" (`voice/<id>.mp3`). Everything else is the free macOS "Karen" voice: food/baby/home/wow (`voice/<id>-eats|baby|home|fun.mp3`), the new animals' sleep facts, game lines (`voice/game-*.mp3`) and quiet animals' sound lines (`voice/<id>-say.mp3`). To swap Karen for Alice later: `node tools/make-audio.cjs --voice Alice --more --force` (needs ~12,000 ElevenLabs characters)
