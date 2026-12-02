@@ -19,4 +19,11 @@ Animal app for Lenni (5) and Arlo. Home page has two big picture buttons (they c
 - **Check cost first:** add `--dry-run` to any command to see files and character count without spending credits. Free tier is 10,000 characters a month; the food/baby/home/wow facts for all animals are about 12,000 on their own
 
 Sleep facts were written from general knowledge and simplified for a 5 year old. Key ones: upside-down jellyfish sleep-like state (Nath et al., Current Biology, 2017); dolphins' half-brain sleep; fat-tailed dwarf lemur hibernation; sea otters holding hands.
-- **After changing `animals.js` or audio:** bump the `?v=` number on the two `<script>` tags in `index.html`, so iPads don't keep an old cached copy
+
+## Offline mode
+- `sw.js` saves the whole app on the iPad the first time it opens online (~42 MB, 1,400+ files). After that it works with no internet. The font is bundled in `fonts/` for the same reason
+- Code and pages are fetched fresh when online (4 second timeout, then the saved copy). Sounds, voices and the font always play from the saved copy
+- **Updates:** each file is saved under a fingerprint. When the app opens online it checks for a new `sw.js`, downloads only changed files in the background, and the new version is used the *next* time the app is opened. If the download fails part-way, it keeps the old version and retries next time
+- **Every commit** runs `tools/build-offline.cjs` (git hook in `.githooks/`, enabled with `git config core.hooksPath .githooks`) to refresh the file list in `sw.js`. On a new machine, run that `git config` once. Check by hand: `node tools/build-offline.cjs --check`
+- **On the iPad:** bottom of Animal Explorer shows "✅ Saved for offline (version …)" once everything is saved
+

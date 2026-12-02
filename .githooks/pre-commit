@@ -1,0 +1,3 @@
+#!/bin/sh
+# Keep the offline file list (sw.js) in step with the app before every commit
+node tools/build-offline.cjs >/dev/null && git add sw.js

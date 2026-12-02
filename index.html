@@ -6,9 +6,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Adventures">
 <title>Lenni &amp; Arlo's Animal Adventures</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+<link rel="manifest" href="manifest.webmanifest">
 <style>
+  /* Fredoka, stored in the app so it works offline (SIL Open Font Licence) */
+  @font-face { font-family: "Fredoka"; font-weight: 300 700; font-display: swap; src: url("fonts/fredoka-latin.woff2") format("woff2"); }
   :root {
     --bg: #fff7e8;
     --ink: #3b2f4a;
@@ -329,6 +330,7 @@
   <footer>
     <button class="small-btn" id="printBtn">🖨️ Print as a book</button>
     <p><a href="credits.html" style="color:inherit;opacity:.5;font-size:.9rem">Sound credits</a></p>
+    <p id="offline" style="opacity:.5;font-size:.9rem"></p>
   </footer>
 </section>
 
@@ -640,6 +642,20 @@ document.getElementById("goExplore").addEventListener("click", () => {
   sayLine("go-explore");
 });
 document.getElementById("backHome").addEventListener("click", showHome);
+
+// ---- Offline mode (sw.js saves the whole app on the iPad) ----
+if ("serviceWorker" in navigator && location.protocol !== "file:") {
+  const note = document.getElementById("offline");
+  navigator.serviceWorker.register("sw.js").then(reg => reg.update()).catch(() => {});
+  navigator.serviceWorker.addEventListener("message", e => {
+    const { saved, total, version } = e.data || {};
+    if (!total) return;
+    note.textContent = saved >= total ? `✅ Saved for offline (version ${version})` : `⏳ Saving for offline: ${saved} of ${total} files`;
+  });
+  const ask = () => navigator.serviceWorker.controller && navigator.serviceWorker.controller.postMessage("status");
+  navigator.serviceWorker.ready.then(ask);
+  setInterval(ask, 5000);
+}
 </script>
 <script src="games.js?v=13"></script>
 </body>

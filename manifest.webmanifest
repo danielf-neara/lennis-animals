@@ -1,0 +1,9 @@
+{
+  "name": "Lenni & Arlo's Animal Adventures",
+  "short_name": "Adventures",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff7e8",
+  "theme_color": "#fff7e8"
+}
