@@ -649,7 +649,7 @@ function startSpell(g) {
 }
 
 // ---- Trace the letter ----
-// A big grey letter. Tracing over at least 70% of it counts; scribbling all over the page doesn't.
+// A big grey letter. Tracing along the middle of most of it counts; scribbling all over the page doesn't.
 function startTrace(g) {
   const letters = shuffle(Object.keys(TRACE_LETTERS)).slice(0, ROUNDS);
   let round = 0;
@@ -680,23 +680,28 @@ function startTrace(g) {
     // Where the letter is (sampled on a grid), and an off-screen copy of what's been drawn
     const mask = document.createElement("canvas"); mask.width = mask.height = size;
     const mctx = mask.getContext("2d"); drawLetter(mctx, "#000");
+    // Two hidden copies of what's been drawn: a wide one for "how much of the letter was traced"
+    // (a line down the middle of a stroke covers its full width) and a thin one for "scribbled outside"
     const ink = document.createElement("canvas"); ink.width = ink.height = size;
     const ictx = ink.getContext("2d");
+    const thin = document.createElement("canvas"); thin.width = thin.height = size;
+    const tctx = thin.getContext("2d");
+    const wide = size * 0.2;
     const md = mctx.getImageData(0, 0, size, size).data;
     const on = [], off = [], step = 7;
     for (let y = 0; y < size; y += step) for (let x = 0; x < size; x += step) (md[(y * size + x) * 4 + 3] > 128 ? on : off).push(y * size + x);
     const reset = () => {
-      ctx.clearRect(0, 0, size, size); ictx.clearRect(0, 0, size, size);
+      ctx.clearRect(0, 0, size, size); ictx.clearRect(0, 0, size, size); tctx.clearRect(0, 0, size, size);
       drawLetter(ctx, "#e6e0f5");
     };
     reset();
     gameEl.querySelector("#clear").onclick = reset;
-    for (const c of [ctx, ictx]) { c.lineCap = c.lineJoin = "round"; }
+    for (const c of [ctx, ictx, tctx]) { c.lineCap = c.lineJoin = "round"; }
     let last = null, done = false;
     const pt = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * size / (r.width || size), (e.clientY - r.top) * size / (r.height || size)]; };
     const stroke = (p, q) => {
-      for (const [c, col] of [[ctx, "#e0566b"], [ictx, "#000"]]) {
-        c.strokeStyle = col; c.lineWidth = pen; c.beginPath(); c.moveTo(...p); c.lineTo(...q); c.stroke();
+      for (const [c, col, w] of [[ctx, "#e0566b", pen], [ictx, "#000", wide], [tctx, "#000", pen]]) {
+        c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(...p); c.lineTo(...q); c.stroke();
       }
     };
     cv.addEventListener("pointerdown", e => { if (done) return; cv.setPointerCapture && cv.setPointerCapture(e.pointerId); last = pt(e); stroke(last, last); });
@@ -704,9 +709,9 @@ function startTrace(g) {
     const lift = async () => {
       if (!last || done) return;
       last = null;
-      const id = ictx.getImageData(0, 0, size, size).data;
-      const inked = list => list.filter(i => id[i * 4 + 3] > 0).length / Math.max(1, list.length);
-      const cover = inked(on), mess = inked(off);
+      const wd = ictx.getImageData(0, 0, size, size).data, td = tctx.getImageData(0, 0, size, size).data;
+      const inked = (d, list) => list.filter(i => d[i * 4 + 3] > 0).length / Math.max(1, list.length);
+      const cover = inked(wd, on), mess = inked(td, off);
       if (mess > 0.22) { reset(); return line("messy"); }
       if (cover < 0.7) return;
       done = true;
